@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETHerPac: Escape the Monolith</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: monospace;
+      background: #0e0e0e;
+      color: #00ff99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    canvas {
+      border: 4px solid #00ff99;
+      background: black;
+    }
+    #win {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>ETHerPac: Escape the Monolith</h1>
+  <canvas id="gameCanvas" width="100" height="100"></canvas>
+  <div id="win">🎉 Congrats! Your ETHOS code: <strong>E8C03GG7</strong></div>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const grid = 8;
+    const tileCount = canvas.width / grid;
+    const blocks = [];
+    let score = 0;
+
+    let player = { x: 1, y: 1 };
+    const monolith = { x: 6, y: 6 };
+
+    for (let i = 0; i < tileCount; i++) {
+      for (let j = 0; j < tileCount; j++) {
+        if (Math.random() < 0.1 && !(i === 1 && j === 1) && !(i === 6 && j === 6)) {
+          blocks.push({ x: i, y: j });
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw player
+      ctx.fillStyle = "#00ff99";
+      ctx.fillRect(player.x * grid, player.y * grid, grid, grid);
+
+      // Draw monolith
+      ctx.fillStyle = "#ff0066";
+      ctx.fillRect(monolith.x * grid, monolith.y * grid, grid, grid);
+
+      // Draw blocks
+      ctx.fillStyle = "#cccccc";
+      for (let i = 0; i < blocks.length; i++) {
+        ctx.fillRect(blocks[i].x * grid + 2, blocks[i].y * grid + 2, grid - 4, grid - 4);
+      }
+    }
+
+    function moveMonolith() {
+      const dx = Math.sign(player.x - monolith.x);
+      const dy = Math.sign(player.y - monolith.y);
+      if (Math.random() > 0.5) monolith.x += dx;
+      else monolith.y += dy;
+    }
+
+    function checkWin() {
+      if (blocks.length === 0) {
+        document.getElementById("win").style.display = "block";
+        clearInterval(gameLoop);
+      }
+    }
+
+    function checkLose() {
+      if (player.x === monolith.x && player.y === monolith.y) {
+        alert("Caught by a monolith! Try again.");
+        location.reload();
+      }
+    }
+
+    window.addEventListener("keydown", function (e) {
+      switch (e.key) {
+        case "ArrowUp": if (player.y > 0) player.y--; break;
+        case "ArrowDown": if (player.y < tileCount - 1) player.y++; break;
+        case "ArrowLeft": if (player.x > 0) player.x--; break;
+        case "ArrowRight": if (player.x < tileCount - 1) player.x++; break;
+      }
+
+      // Eat blocks
+      for (let i = 0; i < blocks.length; i++) {
+        if (blocks[i].x === player.x && blocks[i].y === player.y) {
+          blocks.splice(i, 1);
+          break;
+        }
+      }
+
+      moveMonolith();
+      checkWin();
+      checkLose();
+    });
+
+    const gameLoop = setInterval(draw, 100);
+  </script>
+</body>
+</html>
